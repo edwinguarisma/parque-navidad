@@ -1,0 +1,15 @@
+{
+  "name": "parque-navidad-recorrido-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recorrido virtual interactivo 3D del Parque La Navidad, Puerto Ordaz, hecho con Three.js",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --outfile=dist/app.bundle.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --outfile=dist/app.bundle.js --watch",
+    "serve": "node server.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

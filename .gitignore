@@ -1,0 +1,44 @@
+# ============================================================
+# Parque La Navidad · .gitignore para GitHub
+# Se conserva lo necesario para ejecutar y documentar el proyecto.
+# ============================================================
+
+# Dependencias (se reinstalan con npm install)
+node_modules/
+**/node_modules/
+
+# Material pesado de origen: queda en local, no se sube
+recorrido-video/
+*.MOV
+*.mov
+*.mp4
+*.MP4
+fotos/
+referencia/
+
+# Capturas de alta resolución: se versionan solo las JPG optimizadas
+docs/capturas/*.png
+docs/plano-principal.jpeg
+
+# Configuración local de agentes / skills
+.agents/
+.claude/
+skills-lock.json
+
+# Build temporal
+dist/*.map
+dist/*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.bak
+*.tmp
+*.tmp.*
+
+# Archivos auxiliares generados
+docs/stations-current.json

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#070d18" />
+<title>Parque La Navidad · Exploración Interactiva 3D</title>
+<meta name="description" content="Recorrido virtual interactivo 3D estilo juego del Parque La Navidad, Puerto Ordaz, Ciudad Guayana. Proyecto final de Computación Gráfica." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" tabindex="0" aria-label="Escena 3D del Parque La Navidad"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <!-- ==================== HUD LIMPIO ESTILO JUEGO ==================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <!-- Esquina superior izquierda: estado compacto y progreso de estaciones -->
+      <div class="panel hud-stats">
+        <div class="stat">
+          <span class="label">Modo</span>
+          <b id="modeLabel">3ª Persona</b>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="stat">
+          <span class="label">Estaciones</span>
+          <b id="foundCount">0 / 12</b>
+        </div>
+        <div class="station-dots" id="stationDots" aria-hidden="true"></div>
+      </div>
+
+      <!-- Centro superior: brújula de juego -->
+      <div class="compass-wrap">
+        <div class="compass" id="compass">
+          <span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span>
+          <div id="needle"></div>
+        </div>
+        <div class="compass-dest" id="compassDest">ENTRADA PRINCIPAL</div>
+      </div>
+
+      <!-- Esquina superior derecha: accesos rápidos a modales -->
+      <div class="hud-right">
+        <button class="icon-btn" id="guideBtn" title="Guía luminosa hacia la siguiente estación (G)">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.4L20 10.8l-5.6 2.4L12 18.6l-2.4-5.4L4 10.8l5.6-2.4L12 3Z"/></svg>
+          <span class="txt">Guía</span><span class="key">G</span>
+        </button>
+        <button class="icon-btn" id="mapBtn" title="Mapa del parque y viaje rápido (M)">
+          <svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+          <span class="txt">Mapa</span><span class="key">M</span>
+        </button>
+        <button class="icon-btn" id="cameraBtn" title="Cambiar modo de cámara (C)">
+          <svg viewBox="0 0 24 24"><path d="M3 8.5h4l2-3h6l2 3h4v10H3v-10Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          <span class="txt">Cámara</span><span class="key">C</span>
+        </button>
+        <button class="icon-btn" id="infoBtn" title="Ficha de estación cercana (I)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6"/><circle cx="12" cy="7.4" r=".9" fill="currentColor" stroke="none"/></svg>
+          <span class="key">I</span>
+        </button>
+        <button class="icon-btn" id="lightBtn" title="Alternar Azul Hora / Día (N)" aria-label="Iluminación">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+        </button>
+        <button class="icon-btn" id="soundBtn" title="Activar o silenciar audio" aria-label="Audio">
+          <svg class="i-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="i-off hidden" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+        </button>
+        <button class="icon-btn" id="menuBtnHud" title="Menú de pausa (ESC)" aria-label="Menú">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="hoverLabel" class="hover-label hidden"></div>
+    <div id="crosshair" class="crosshair hidden"></div>
+
+    <!-- Prompt interactivo estilo juego al acercarse a una estación -->
+    <div id="prompt">
+      <div class="prompt-gem"><span></span></div>
+      <div class="txt">Descubrir <b id="promptName">Estación</b></div>
+      <kbd>E</kbd>
+    </div>
+
+    <!-- Aviso sutil de captura de ratón -->
+    <div id="lockHint" class="lock-hint hidden">Haz clic en la escena para seguir el ratón · <kbd>ESC</kbd> menú</div>
+
+    <!-- Barra cinemática compacta (SOLO visible en modo Recorrido Guiado) -->
+    <div id="tourBar" class="panel tour-bar hidden">
+      <div class="tour-controls">
+        <button class="round-btn" id="prevBtn" title="Estación anterior" aria-label="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M18 6 9 12l9 6V6Z"/><path d="M6 5v14"/></svg>
+        </button>
+        <button class="play-btn" id="playBtn" title="Pausar o reanudar recorrido (Espacio)" aria-label="Pausar/Reanudar">
+          <svg class="i-play hidden" viewBox="0 0 24 24"><path d="m9 6 10 6-10 6V6Z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>
+        </button>
+        <button class="round-btn" id="nextBtn" title="Estación siguiente" aria-label="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6Z"/><path d="M18 5v14"/></svg>
+        </button>
+        <button class="round-btn" id="resetTourBtn" title="Reiniciar recorrido (R)" aria-label="Reiniciar">
+          <svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.6 15a8 8 0 1 0 .6-7.5L4 10"/></svg>
+        </button>
+      </div>
+      <div class="tour-info">
+        <div class="tp-top">
+          <span id="tpZone">01 · Entrada Principal</span>
+          <span id="tpCount">1 / 12</span>
+        </div>
+        <div class="tp-bar"><i id="tpFill"></i></div>
+      </div>
+      <button class="btn tiny" id="tourFichaBtn">Ficha <kbd>I</kbd></button>
+    </div>
+
+    <!-- Esquinas inferiores minimalistas -->
+    <div class="hud-bottom">
+      <div class="panel stamina-panel" id="staminaPanel">
+        <div class="stamina-head">
+          <span class="label">Energía</span>
+          <span class="near-zone" id="nearZoneLabel">Entrada Principal</span>
+        </div>
+        <div class="stamina" id="staminaBar"><div id="staminaFill"></div></div>
+      </div>
+
+      <div class="controls-hint" id="controlsHint">
+        <kbd>WASD</kbd> mover &nbsp; <kbd>SHIFT</kbd> correr &nbsp; <kbd>ESPACIO</kbd> saltar<br>
+        <kbd>E</kbd> descubrir &nbsp; <kbd>M</kbd> mapa &nbsp; <kbd>G</kbd> guía &nbsp; <kbd>U</kbd> pantalla limpia
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANTALLA DE CARGA ==================== -->
+  <div class="overlay loading-screen" id="loading">
+    <div class="card loading-card">
+      <div class="loading-crest" aria-hidden="true">
+        <div class="crest-ring"></div>
+        <span>✦</span>
+      </div>
+      <div class="eyebrow" style="justify-content:center">Puerto Ordaz · Ciudad Guayana</div>
+      <h2>Parque <em>La Navidad</em></h2>
+      <p id="loadStatus">Iniciando motor gráfico 3D…</p>
+      <div class="load-track"><i id="loadFill"></i></div>
+      <div class="load-meta">
+        <span id="loadStage">Cargando escena</span>
+        <b id="loadPct">0%</b>
+      </div>
+      <p class="load-tip" id="loadTip">Consejo: acércate a cualquier estación y pulsa <kbd>E</kbd> para abrir su ficha interactiva.</p>
+    </div>
+  </div>
+
+  <!-- ==================== MENÚ PRINCIPAL (ESTILO JUEGO) ==================== -->
+  <div class="overlay hidden" id="intro">
+    <div class="card start-card">
+      <div class="start-hero">
+        <div class="eyebrow">Exploración interactiva 3D · Ciudad Guayana</div>
+        <h1>Parque<br><em>La Navidad</em></h1>
+        <p class="lead">
+          Camina por los senderos iluminados de Puerto Ordaz tal como en el recorrido real: desde la
+          <b>Entrada Principal</b> y el <b>Árbol de Aluminio de Alejandro Otero</b> hasta la <b>Pista del Trencito</b>,
+          el <b>Troll noruego</b> y el mirador de <b>El Molino</b>.
+        </p>
+        <div class="hero-meta">
+          <span class="chip"><i></i>12 estaciones reales</span>
+          <span class="chip"><i></i>3ª persona con ratón</span>
+          <span class="chip"><i></i>Recorrido guiado</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Caminar</div>
+          <div class="ctrl"><span class="keys"><kbd>RATÓN</kbd></span> Mirar alrededor</div>
+          <div class="ctrl"><span class="keys"><kbd>SHIFT</kbd></span> Correr (energía)</div>
+          <div class="ctrl"><span class="keys"><kbd>ESPACIO</kbd></span> Saltar / Pausar</div>
+          <div class="ctrl"><span class="keys"><kbd>E</kbd></span> Descubrir estación</div>
+          <div class="ctrl"><span class="keys"><kbd>M</kbd></span> Mapa del parque</div>
+        </div>
+
+        <div class="cta-row">
+          <button class="cta" id="startThird">
+            Explorar en 3ª Persona
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+          <button class="btn big-ghost" id="startTour">
+            <svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg>
+            Recorrido Guiado
+          </button>
+        </div>
+        <div class="sub-modes">
+          <span>También puedes iniciar en:</span>
+          <button class="link-btn" id="startWalk">1ª Persona</button>
+          <span>·</span>
+          <button class="link-btn" id="startAerial">Vista Aérea</button>
+          <span>·</span>
+          <button class="link-btn" id="introSiteBtn">Ficha Turística</button>
+        </div>
+      </div>
+
+      <aside class="start-side">
+        <div class="side-head">
+          <div>
+            <h2 class="side-title">Ruta del Parque</h2>
+            <div class="side-sub">PLANO GENERAL · 12 ESTACIONES</div>
+          </div>
+          <span class="progress-pill" id="introProgress">0 / 12</span>
+        </div>
+        <div class="route-preview" id="introRouteList"></div>
+        <div class="side-foot">
+          <span>Haz clic en una estación para aparecer allí directamente.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAUSA / MENÚ DE JUEGO ==================== -->
+  <div class="overlay hidden" id="pauseModal">
+    <div class="card pause-card">
+      <div class="eyebrow" style="justify-content:center">Recorrido en pausa</div>
+      <h2>Menú del Parque</h2>
+      <p id="pauseSummary">Has descubierto 0 de 12 estaciones del Parque La Navidad.</p>
+
+      <div class="pause-modes">
+        <span class="label">Cambiar modo de experiencia</span>
+        <div class="mode-pills">
+          <button class="btn" data-mode="third">3ª Persona</button>
+          <button class="btn" data-mode="walk">1ª Persona</button>
+          <button class="btn" data-mode="tour">Recorrido Guiado</button>
+          <button class="btn" data-mode="aerial">Vista Aérea</button>
+        </div>
+      </div>
+
+      <div class="pause-actions">
+        <button class="btn primary full" id="resumeBtn">Continuar experiencia</button>
+        <div class="btn-row">
+          <button class="btn" id="pauseMapBtn">Mapa del parque</button>
+          <button class="btn" id="pauseSiteBtn">Ficha turística</button>
+          <button class="btn" id="pauseHelpBtn">Controles</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="pauseResetBtn">Reiniciar en Entrada</button>
+          <button class="btn ghost" id="pauseIntroBtn">Volver a portada</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MAPA INTERACTIVO DEL PARQUE ==================== -->
+  <div class="overlay hidden" id="mapModal">
+    <div class="card map-card">
+      <button class="modal-close" data-close="mapModal" aria-label="Cerrar mapa">×</button>
+      <div class="map-layout">
+        <div class="map-canvas-col">
+          <div class="eyebrow">Plano General · Navegación</div>
+          <h2>Mapa del Parque La Navidad</h2>
+          <div class="map-frame">
+            <canvas id="parkMapCanvas" width="520" height="580" aria-label="Plano interactivo del Parque La Navidad"></canvas>
+          </div>
+          <div class="map-legend">
+            <span><i class="dot player"></i> Tu posición</span>
+            <span><i class="dot route"></i> Sendero peatonal</span>
+            <span><i class="dot disc"></i> Descubierta</span>
+            <span><i class="dot zone"></i> Por visitar</span>
+          </div>
+        </div>
+        <div class="map-list-col">
+          <div class="map-list-head">
+            <span class="label">Estaciones del recorrido (clic para viajar)</span>
+            <span class="fps-inline" id="fps">60 FPS</span>
+          </div>
+          <div class="map-station-list" id="mapStationList"></div>
+          <div class="map-list-foot">
+            <button class="btn" id="mapStartTourBtn">Iniciar recorrido guiado aquí</button>
+            <button class="btn ghost" data-close="mapModal">Cerrar <kbd>M</kbd></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FICHA DE ESTACIÓN (CÓDICE DE JUEGO) ==================== -->
+  <div class="overlay hidden" id="zoneModal">
+    <div class="card zone-modal-card">
+      <button class="modal-close" data-close="zoneModal" aria-label="Cerrar ficha">×</button>
+      <div class="zm-hero" id="infoPhoto">
+        <div class="zm-hero-shade"></div>
+        <div class="zm-hero-copy">
+          <span class="zm-badge" id="infoKicker">Estación 01 / 12 · Descubierta</span>
+          <h2 id="infoTitle">Entrada Principal</h2>
+          <p id="infoTagline"></p>
+        </div>
+      </div>
+      <div class="zm-body">
+        <p class="zm-desc" id="infoDesc"></p>
+        <div class="info-grid">
+          <div class="info-block"><span class="label">Ubicación</span><p id="infoLocation"></p></div>
+          <div class="info-block"><span class="label">Importancia patrimonial</span><p id="infoImportance"></p></div>
+          <div class="info-block"><span class="label">Actividades</span><ul id="infoActivities"></ul></div>
+          <div class="info-block"><span class="label">Recomendaciones</span><ul id="infoTips"></ul></div>
+        </div>
+        <div class="zm-foot">
+          <div class="btn-row">
+            <button class="btn primary" id="infoWalkHere">Caminar desde aquí</button>
+            <button class="btn" id="infoFocusHere">Enfocar monumento</button>
+            <button class="btn ghost" id="infoSite">Ficha general del parque</button>
+          </div>
+          <button class="btn ghost" data-close="zoneModal">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FICHA TURÍSTICA GENERAL ==================== -->
+  <div class="overlay hidden" id="siteModal">
+    <div class="card modal-card">
+      <button class="modal-close" data-close="siteModal" aria-label="Cerrar">×</button>
+      <div class="eyebrow">Comunicación turística · Ciudad Guayana</div>
+      <h2>Ficha Turística · Parque La Navidad</h2>
+      <p class="site-location">Av. Las Américas y Av. Guayana · Puerto Ordaz · Estado Bolívar</p>
+      <div class="info-grid">
+        <div class="info-block"><span class="label">Ubicación</span><p id="siteLocation"></p></div>
+        <div class="info-block"><span class="label">Importancia</span><p id="siteImportance"></p></div>
+        <div class="info-block"><span class="label">Actividades</span><ul id="siteActivities"></ul></div>
+        <div class="info-block"><span class="label">Recomendaciones</span><ul id="siteTips"></ul></div>
+        <div class="info-block wide"><span class="label">Cómo llegar</span><p id="siteHow"></p></div>
+      </div>
+      <div class="modal-foot">
+        <span>Proyecto Final · Computación Gráfica · Edwin &amp; Nicole</span>
+        <button class="btn primary" data-close="siteModal">Volver al parque</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONTROLES Y AYUDA ==================== -->
+  <div class="overlay hidden" id="helpModal">
+    <div class="card modal-card">
+      <button class="modal-close" data-close="helpModal" aria-label="Cerrar">×</button>
+      <div class="eyebrow">Guía del explorador</div>
+      <h2>Controles y Mecánicas</h2>
+      <div class="help-grid">
+        <div>
+          <h3>Exploración y cámara</h3>
+          <table class="keys-table">
+            <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Caminar en 3ª o 1ª persona</td></tr>
+            <tr><td><kbd>Ratón</kbd></td><td>Sigue la mirada automáticamente (clic en escena)</td></tr>
+            <tr><td><kbd>Shift</kbd></td><td>Correr (consume barra de energía)</td></tr>
+            <tr><td><kbd>Espacio</kbd></td><td>Saltar (o pausar en Recorrido Guiado)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Abrir ficha de estación cercana</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Activar estrella guía hacia la siguiente estación</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Abrir Plano General interactivo y viaje rápido</td></tr>
+            <tr><td><kbd>C</kbd> o <kbd>1</kbd>-<kbd>4</kbd></td><td>Alternar 3ª Persona, 1ª Persona, Guiado y Aérea</td></tr>
+            <tr><td><kbd>I</kbd> / <kbd>N</kbd> / <kbd>U</kbd></td><td>Ficha actual / Luz día-noche / Ocultar HUD</td></tr>
+            <tr><td><kbd>ESC</kbd></td><td>Liberar ratón y abrir menú de pausa</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3>Modos de experiencia</h3>
+          <div class="mode-help">
+            <div><b>3ª Persona (Modo Juego)</b><span>Controla al explorador por los senderos reales. El personaje gira naturalmente hacia donde caminas y el ratón orbita con suavidad.</span></div>
+            <div><b>Recorrido Guiado</b><span>Viaje cinemático continuo sobre la ruta peatonal por las 12 estaciones. Puedes mover el ratón para mirar alrededor.</span></div>
+            <div><b>1ª Persona</b><span>Paseo inmersivo a la altura de los ojos con salto, carrera e interacción con estaciones.</span></div>
+            <div><b>Vista Aérea y Mapa</b><span>Panorámica general del parque o viaje instantáneo haciendo clic en cualquier punto del Plano General (<kbd>M</kbd>).</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span>Pulsa <kbd>F</kbd> para pantalla completa en cualquier momento</span>
+        <button class="btn primary" data-close="helpModal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="veil" class="veil"></div>
+
+  <div class="fatal hidden" id="fatal">
+    <h2>No se pudo iniciar WebGL</h2>
+    <p>Este recorrido necesita un navegador con WebGL activo (Chrome, Edge, Firefox o Safari).</p>
+  </div>
+</div>
+
+<script src="dist/app.bundle.js"></script>
+</body>
+</html>

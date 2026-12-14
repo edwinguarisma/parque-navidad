@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Informe técnico — Parque La Navidad · Exploración Interactiva 3D</title>
+<style>
+    :root{--ink:#17202c;--muted:#5f6b7a;--gold:#b9822f;--line:#d9d2c6;--soft:#f7f3ea}
+    *{box-sizing:border-box}
+    html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#fff;font-size:10.5pt;line-height:1.55}
+    .page{max-width:190mm;margin:0 auto;padding:0 4mm}
+    h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;color:#20160c;line-height:1.15;page-break-after:avoid}
+    h1{font-size:28pt;margin:0 0 6mm}
+    h2{font-size:18pt;margin:12mm 0 3mm;border-bottom:1.5pt solid var(--gold);padding-bottom:1.5mm}
+    h3{font-size:12.5pt;margin:7mm 0 2mm;color:#4a2f17}
+    h4{font-size:11pt;margin:5mm 0 1.5mm}
+    p{margin:0 0 3.2mm;text-align:justify}
+    strong{color:#1b1208}
+    a{color:#8a5a1c;text-decoration:none}
+    ul,ol{margin:0 0 4mm 5mm;padding-left:4mm}
+    li{margin:0 0 1.2mm}
+    table{width:100%;border-collapse:collapse;margin:3mm 0 5mm;font-size:9pt;page-break-inside:avoid}
+    th,td{border:0.6pt solid var(--line);padding:1.8mm 2.2mm;vertical-align:top;text-align:left}
+    th{background:#f1eadc;font-size:8.6pt;letter-spacing:.04em;text-transform:uppercase;color:#5b3b18}
+    tbody tr:nth-child(even) td{background:#fbf8f2}
+    code{font-family:Consolas,"Courier New",monospace;background:#f4efe5;border-radius:2px;padding:0 1mm;font-size:9pt}
+    pre{background:#17202c;color:#f6ecd8;padding:4mm;border-radius:3mm;overflow:auto;font-size:8.5pt;line-height:1.45;page-break-inside:avoid}
+    pre code{background:none;color:inherit;padding:0}
+    blockquote{margin:3mm 0;padding:3mm 4mm;border-left:3pt solid var(--gold);background:var(--soft);font-style:italic;color:#4b4234}
+    figure{margin:5mm 0;page-break-inside:avoid;text-align:center}
+    figure img{max-width:100%;max-height:105mm;border-radius:2mm;border:0.6pt solid var(--line)}
+    figure img[src*="plano-principal"]{max-height:200mm;width:auto;max-width:100%}
+    figcaption{font-size:8.5pt;color:var(--muted);margin-top:1.5mm}
+    hr{border:none;border-top:0.6pt solid var(--line);margin:6mm 0}
+    .cover{height:257mm;display:flex;flex-direction:column;justify-content:space-between;padding:18mm 14mm;background:linear-gradient(160deg,#0a1220 0%,#101d33 55%,#1c2b44 100%);color:#f6ecd8;page-break-after:always}
+    .cover .kicker{font-size:9pt;letter-spacing:.24em;text-transform:uppercase;color:#f0c063;font-weight:700}
+    .cover h1{color:#f6ecd8;font-size:40pt;margin:4mm 0 2mm;line-height:1}
+    .cover h1 em{color:#f0c063;font-style:italic}
+    .cover .sub{font-size:13pt;color:#d8cfbf;max-width:150mm}
+    .cover img{width:100%;height:105mm;object-fit:cover;border-radius:3mm;margin:8mm 0;border:0.6pt solid rgba(240,192,99,.35)}
+    .cover .meta{font-size:10pt;line-height:1.7;color:#cfc5b5}
+    .cover .meta b{color:#f6ecd8}
+    .toc{page-break-after:always;padding-top:8mm}
+    .toc h2{margin-top:0;border-bottom:1.5pt solid var(--gold)}
+    .toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:12mm}
+    .toc li{margin:0 0 2.6mm;font-size:10.5pt}
+    .toc li a{color:#17202c}
+    .toc li a::after{content:leader('.') target-counter(attr(href),page);color:var(--muted)}
+    .footer{font-size:8pt;color:var(--muted);text-align:center;margin:8mm 0 0;border-top:0.6pt solid var(--line);padding-top:3mm}
+    @page{size:A4;margin:16mm 14mm 18mm}
+    @media print{body{font-size:10pt}.page{max-width:none;padding:0}}
+    </style></head><body>
+<section class="cover">
+  <div>
+    <div class="kicker">Computación Gráfica · Competencia 5 · Proyecto final</div>
+    <h1>Parque <em>La Navidad</em></h1>
+    <div class="sub">Recorrido virtual interactivo 3D para la promoción turística de Ciudad Guayana</div>
+  </div>
+  <img src="capturas/jpg/vista-aerea.jpg" alt="Vista aérea del Parque La Navidad"/>
+  <div class="meta">
+    <b>Equipo:</b> Edwin y Nicole<br/>
+    <b>Sitio:</b> Parque La Navidad · Puerto Ordaz · Ciudad Guayana · Estado Bolívar<br/>
+    <b>Tecnologías:</b> Three.js r170 · WebGL 2 · JavaScript ES6+ · Web Audio API<br/>
+    <b>Año:</b> 2026
+  </div>
+</section>
+<section class="toc">
+  <div class="kicker" style="color:#b9822f">Contenido</div>
+  <h2>Índice</h2>
+  <ol><li><a href="#resumen">Resumen</a></li><li><a href="#1-ficha-turística-del-sitio">1. Ficha turística del sitio</a></li><li><a href="#2-descripción-de-la-escena-y-lista-de-estaciones">2. Descripción de la escena y lista de estaciones</a></li><li><a href="#3-transformaciones-geométricas-y-animación">3. Transformaciones geométricas y animación</a></li><li><a href="#4-iluminación-color-y-texturas">4. Iluminación, color y texturas</a></li><li><a href="#5-cámaras-recorrido-e-interactividad">5. Cámaras, recorrido e interactividad</a></li><li><a href="#6-capturas-de-pantalla">6. Capturas de pantalla</a></li><li><a href="#7-arquitectura-y-funcionamiento">7. Arquitectura y funcionamiento</a></li><li><a href="#8-pruebas-y-resultados">8. Pruebas y resultados</a></li><li><a href="#9-reparto-de-tareas">9. Reparto de tareas</a></li><li><a href="#10-fuentes-y-créditos">10. Fuentes y créditos</a></li><li><a href="#11-conclusiones">11. Conclusiones</a></li><li><a href="#anexo-a-comandos">Anexo A — Comandos</a></li><li><a href="#anexo-b-documentos-relacionados">Anexo B — Documentos relacionados</a></li></ol>
+  <div class="footer">Parque La Navidad · Recorrido virtual 3D · Edwin y Nicole · 2026</div>
+</section>
+<section class="page">
+<h2 id="resumen">Resumen</h2>
+<p>Se desarrolló una <strong>experiencia web 3D estilo juego</strong> que reconstruye el Parque La Navidad de Puerto Ordaz y funciona como recorrido virtual turístico. La escena se genera con código a partir del <strong>Plano General del parque</strong>: avenidas, senderos, Bosque Central, 12 estaciones reales, iluminación, vegetación, ciudad y audio. El visitante puede explorar en <strong>3ª persona</strong> con un avatar, caminar en <strong>1ª persona</strong>, seguir un <strong>recorrido guiado</strong> por el sendero peatonal o abrir una <strong>vista aérea</strong>; además puede descubrir estaciones, usar una <strong>estrella guía</strong>, consultar el <strong>mapa interactivo</strong>, abrir fichas turísticas, correr, saltar y alternar día/azul hora.</p>
+<p>El proyecto cumple y supera los requisitos mínimos: <strong>12 estaciones</strong> (mínimo cinco), <strong>cuatro modos de cámara</strong> más enfoque de monumento (mínimo dos), más de ocho acciones de interacción (mínimo tres), transformaciones de traslación, rotación, escala y compuesta, iluminación con sombras, más de veinte texturas procedurales, animaciones en tiempo real y ficha turística por estación y del sitio.</p>
+<hr/>
+<h2 id="1-ficha-turística-del-sitio">1. Ficha turística del sitio</h2>
+<table><thead><tr><th>Campo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><strong>Nombre</strong></td><td>Parque La Navidad (CVG Venalum)</td></tr>
+<tr><td><strong>Ubicación</strong></td><td>Entre la Avenida Las Américas (Carrera Macagua), la Avenida Guayana y la calle Cuchivero, frente a la Plaza de las Banderas (CVG), Puerto Ordaz, Municipio Caroní, Ciudad Guayana, estado Bolívar.</td></tr>
+<tr><td><strong>Importancia</strong></td><td>Principal espacio público recreativo y navideño de Puerto Ordaz y pulmón vegetal urbano gracias a su Bosque Central. Integra patrimonio artístico e industrial —el Árbol de Aluminio de Alejandro Otero, el Molino holandés y el Troll obsequiado por Noruega a CVG Venalum— con instalaciones lumínicas, parques infantiles y feria de emprendedores.</td></tr>
+<tr><td><strong>Actividades</strong></td><td>Recorrer el sendero peatonal iluminado con cerquitas navideñas y postes envueltos en luces cálidas; admirar el Monumento Árbol de Navidad; visitar el Kiosco de Jengibre y la Zona Fotográfica; disfrutar de la Pista del Trencito, el Arco de Año Nuevo y los parques infantiles Sur y Norte; conocer la Escultura del Troll y subir al mirador de El Molino.</td></tr>
+<tr><td><strong>Recomendaciones</strong></td><td>Horario habitual: lunes a jueves de 7:00 a.m. a 9:30 p.m.; viernes a domingo hasta las 11:30 p.m. Transitar por las caminerías pavimentadas, cuidar los jardines y el Bosque Central, supervisar a los niños en el Trencito y los parques, no ingresar mascotas, no fumar ni consumir alcohol. Usar las papeleras «Encéstalo Aquí» y acordar un punto de encuentro familiar.</td></tr>
+<tr><td><strong>Cómo llegar</strong></td><td>Por la Avenida Las Américas (Carrera Macagua) frente a la Plaza de las Banderas de la CVG, para ingresar por la Entrada Principal o el Acceso Oeste; o desde la Avenida Guayana usando el estacionamiento diagonal junto a El Molino.</td></tr>
+</tbody></table>
+<p>La ficha también está integrada en el programa: se abre desde la portada, el menú de pausa y el HUD, y cada estación tiene su propia ficha con foto, ubicación, importancia patrimonial, actividades y recomendaciones.</p>
+<hr/>
+<h2 id="2-descripción-de-la-escena-y-lista-de-estaciones">2. Descripción de la escena y lista de estaciones</h2>
+<h3 id="2-1-composición-general">2.1 Composición general</h3>
+<ul>
+<li>Terreno de aproximadamente <strong>220 × 200 m</strong>, delimitado por la Avenida Las Américas (oeste), la Avenida Guayana (norte) y la calle Cuchivero (sur).</li>
+<li><strong>Bosque Central</strong> con vegetación densa, colisiones de troncos, senderos perimetrales y claros en las estaciones.</li>
+<li><strong>Paseo Sur</strong> con la Entrada Principal, kiosco, zona de fotos, Árbol de Aluminio, parque infantil sur y Troll.</li>
+<li><strong>Corredor oeste</strong> con la Pista del Trencito, baños, acceso oeste, parque infantil norte y columpios.</li>
+<li><strong>Sendero este</strong> que sube a El Molino, bordea el bosque y regresa a la entrada.</li>
+<li>Ciudad y avenidas de contexto, plaza de las banderas, señalética, farolas y vehículos.</li>
+<li>Cielo procedural de azul hora con estrellas, luna y nubes; niebla azul y ciudad con ventanas encendidas.</li>
+</ul>
+<h3 id="2-2-las-12-estaciones-implementadas">2.2 Las 12 estaciones implementadas</h3>
+<table><thead><tr><th>#</th><th>Estación</th><th>Objetos principales</th></tr></thead><tbody>
+<tr><td>1</td><td>Entrada Principal y Paseo de las Luces</td><td>Pabellón de techo azul, cartel «Bienvenidos al Parque La Navidad», pórtico, cerca roja/verde con LED, setos, bancas y caminería de ladrillo</td></tr>
+<tr><td>2</td><td>Kiosco Gastronómico de Jengibre</td><td>Kiosco de jengibre, techo nevado, candy canes, ventanas cálidas, mesas y silletas</td></tr>
+<tr><td>3</td><td>Zona Fotográfica Navideña</td><td>Telón «Feliz Navidad», Santa y Sra. Claus, árbol decorado, regalos, buzón</td></tr>
+<tr><td>4</td><td>Monumento Árbol de Navidad (Alejandro Otero)</td><td>Árbol de Aluminio de 8 niveles, 220 aspas cinéticas, anillos LED, estrella superior, reja perimetral</td></tr>
+<tr><td>5</td><td>Parque Infantil Sur</td><td>Arenero, toboganes, sube y baja, columpios, cerco de madera</td></tr>
+<tr><td>6</td><td>Escultura del Troll (Noruega)</td><td>Troll de gran formato bajo techo rojo, cartel informativo, mirador</td></tr>
+<tr><td>7</td><td>Pista del Trencito y Arco de Año Nuevo</td><td>Circuito ovalado, tren rojo, estación, arco «Feliz Año Nuevo 2027», estrella</td></tr>
+<tr><td>8</td><td>Baños Públicos y Servicios</td><td>Módulo verde/rojo, tanque azul, lámparas, plazoleta</td></tr>
+<tr><td>9</td><td>Entrada Secundaria (Acceso Oeste) y Reglamentos</td><td>Pórtico oeste, cartel de reglamentos, jardineras, acceso peatonal</td></tr>
+<tr><td>10</td><td>Parque Infantil Norte (Parque de Madera)</td><td>Torres de madera, puente colgante, toboganes verdes, arenero</td></tr>
+<tr><td>11</td><td>Zona de Columpios y Calistenia</td><td>Trepador en onda, barras deportivas, columpios, arena y bancas</td></tr>
+<tr><td>12</td><td>El Molino (Mirador) y Sendero Este</td><td>Molino holandés, aspas iluminadas, heladería, mesas, mirador y sendero este</td></tr>
+</tbody></table>
+<h3 id="2-3-plano-general">2.3 Plano General</h3>
+<figure><img src="plano-principal.jpg" alt="Plano General del Parque La Navidad"/><figcaption>Plano General del Parque La Navidad</figcaption></figure>
+<p><em>Plano General usado como fuente para la ubicación de las 12 estaciones y el sendero peatonal.</em></p>
+<hr/>
+<h2 id="3-transformaciones-geométricas-y-animación">3. Transformaciones geométricas y animación</h2>
+<p>El bucle principal usa tiempo real (<code>dt</code>) y actualiza la escena, el avatar, la cámara y las partículas en cada cuadro.</p>
+<h3 id="3-1-traslación">3.1 Traslación</h3>
+<ul>
+<li><strong>Avatar:</strong> se desplaza por los senderos con <code>WASD</code>, respeta colisiones y sigue la pendiente del terreno.</li>
+<li><strong>Tren:</strong> recorre la vía ovalada sobre una curva cerrada; los vagones siguen con retraso.</li>
+<li><strong>Visitantes y vehículos:</strong> caminan o circulan por rutas y calles del parque.</li>
+<li><strong>Estrella guía:</strong> se desplaza hacia el jugador y apunta a la estación pendiente.</li>
+</ul>
+<h3 id="3-2-rotación">3.2 Rotación</h3>
+<ul>
+<li><strong>Aspas de El Molino:</strong> rotación continua sobre el eje local.</li>
+<li><strong>Paneles del Árbol de Aluminio:</strong> giro cinético y estrella superior.</li>
+<li><strong>Ruedas del tren:</strong> rotación sincronizada con el avance.</li>
+<li><strong>Cabeza y extremidades del avatar:</strong> orientación hacia la dirección de movimiento.</li>
+</ul>
+<h3 id="3-3-escala">3.3 Escala</h3>
+<ul>
+<li><strong>Regalos y luces:</strong> pulsación suave de escala.</li>
+<li><strong>Humo del tren:</strong> crece y se desvanece.</li>
+<li><strong>Partículas ambientales:</strong> tamaño variable con la distancia.</li>
+</ul>
+<h3 id="3-4-transformación-compuesta">3.4 Transformación compuesta</h3>
+<p>El <strong>avatar</strong> es el caso principal: combina <strong>traslación</strong> por el sendero, <strong>rotación</strong> del grupo hacia la dirección de avance, <strong>rotación jerárquica</strong> de brazos y piernas, <strong>salto</strong> con gravedad y una ligera <strong>escala/balanceo</strong> del cuerpo. El <strong>tren</strong> combina traslación sobre la curva, orientación a la tangente, rotación de ruedas y escala del humo.</p>
+<h3 id="3-5-física-básica">3.5 Física básica</h3>
+<ul>
+<li>Gravedad y salto: <code>v = v + g·dt</code>, <code>y = y + v·dt</code>; al tocar el suelo se reinicia la velocidad vertical.</li>
+<li>Colisiones con estaciones, árboles, cercas y límites del parque.</li>
+<li>Energía: correr consume la barra de stamina; al agotarse se vuelve a caminar y la barra se recupera.</li>
+</ul>
+<hr/>
+<h2 id="4-iluminación-color-y-texturas">4. Iluminación, color y texturas</h2>
+<h3 id="4-1-iluminación">4.1 Iluminación</h3>
+<table><thead><tr><th>Elemento</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>HemisphereLight</code></td><td>Luz ambiental de cielo y suelo</td></tr>
+<tr><td><code>AmbientLight</code></td><td>Relleno general</td></tr>
+<tr><td><code>DirectionalLight</code> con sombras PCF</td><td>Luz principal de azul hora y modo día</td></tr>
+<tr><td>Luces puntuales</td><td>Entrada, árbol, kiosco, tren, baños, Troll, Molino y parques</td></tr>
+<tr><td>Sprites aditivos</td><td>Halos de bombillos, farolas, estrella guía y luces navideñas</td></tr>
+<tr><td>Materiales emisivos</td><td>Ventanas, anillos LED, carteles y ventanas de la ciudad</td></tr>
+</tbody></table>
+<p>El modo <strong>Azul Hora</strong> reproduce la atmósfera de las fotografías; la tecla <code>N</code> cambia a <strong>Día</strong> y ajusta cielo, posición/intensidad del sol, niebla, estrellas y exposición.</p>
+<h3 id="4-2-color">4.2 Color</h3>
+<table><thead><tr><th>Uso</th><th>Color aproximado</th></tr></thead><tbody>
+<tr><td>Rojo navideño</td><td><code>#b23535</code> / <code>#8c2424</code></td></tr>
+<tr><td>Verde bosque y cerquitas</td><td><code>#2f6f4f</code> / <code>#1f4d3a</code></td></tr>
+<tr><td>Dorado de luces</td><td><code>#f0c063</code> / <code>#f8e0a5</code></td></tr>
+<tr><td>Azul de pabellones y cielo</td><td><code>#2d5f9a</code> / <code>#243a66</code></td></tr>
+<tr><td>Concreto y ladrillo</td><td><code>#d8d2c4</code> / <code>#8a7466</code></td></tr>
+<tr><td>Cielo azul hora</td><td><code>#070c1f</code> → <code>#243a66</code> → <code>#a4634f</code></td></tr>
+</tbody></table>
+<h3 id="4-3-texturas-procedurales">4.3 Texturas procedurales</h3>
+<p>Se generan con <code>CanvasTexture</code> en <code>src/core/textures.js</code>:</p>
+<ul>
+<li>Césped, tierra, concreto, losa, ladrillo, asfalto y borde amarillo/negro.</li>
+<li>Madera vertical/horizontal, techo de zinc, metal cepillado, aluminio, tela y nieve.</li>
+<li>Galleta de jengibre, caramelo, ventanas cálidas/frías.</li>
+<li>Señalética de bienvenida, reglamentos, Troll, Molino, Trencito, dulces, Feliz Navidad, Feliz Año Nuevo y mapa.</li>
+</ul>
+<h3 id="4-4-sombras-y-post-procesamiento">4.4 Sombras y post-procesamiento</h3>
+<ul>
+<li>Sombras PCF suaves en la luz direccional.</li>
+<li>Materiales PBR (<code>MeshStandardMaterial</code>/<code>MeshPhysicalMaterial</code>) con rugosidad, metalicidad y emisivos.</li>
+<li>Halos aditivos y <em>tone mapping</em> ACES para mantener el rendimiento sin un bloom completo.</li>
+</ul>
+<hr/>
+<h2 id="5-cámaras-recorrido-e-interactividad">5. Cámaras, recorrido e interactividad</h2>
+<h3 id="5-1-modos-de-cámara">5.1 Modos de cámara</h3>
+<table><thead><tr><th>Modo</th><th>Entrada</th><th>Comportamiento</th></tr></thead><tbody>
+<tr><td><strong>3ª Persona</strong> (principal)</td><td><code>1</code> / botón</td><td>Avatar visible, cámara de seguimiento, ratón orbita, <code>WASD</code>, salto y carrera</td></tr>
+<tr><td><strong>1ª Persona</strong></td><td><code>2</code> / botón</td><td>Cámara a 1.7 m, <code>WASD</code>, ratón, salto y carrera</td></tr>
+<tr><td><strong>Recorrido Guiado</strong></td><td><code>3</code> / botón</td><td>Viaje cinemático por las 12 estaciones sobre el sendero; pausa y salto de estación</td></tr>
+<tr><td><strong>Vista Aérea</strong></td><td><code>4</code> / botón</td><td>Órbita panorámica del parque con arrastre y rueda</td></tr>
+<tr><td><strong>Enfoque de estación</strong></td><td>Ficha → «Enfocar monumento»</td><td>Órbita cercana sobre la estación seleccionada</td></tr>
+</tbody></table>
+<p><code>C</code> recorre los cuatro modos principales; <code>1</code>–<code>4</code> permiten entrar directamente. <code>ESC</code> libera el ratón y abre el menú de pausa.</p>
+<h3 id="5-2-controles-y-acciones">5.2 Controles y acciones</h3>
+<table><thead><tr><th>Acción</th><th>Entrada</th></tr></thead><tbody>
+<tr><td>Caminar</td><td><code>W</code> <code>A</code> <code>S</code> <code>D</code></td></tr>
+<tr><td>Mirar</td><td>Ratón; clic en la escena para capturar, <code>ESC</code> libera</td></tr>
+<tr><td>Correr</td><td><code>Shift</code> (consume energía)</td></tr>
+<tr><td>Saltar</td><td><code>Espacio</code></td></tr>
+<tr><td>Descubrir estación</td><td><code>E</code></td></tr>
+<tr><td>Estrella guía</td><td><code>G</code></td></tr>
+<tr><td>Mapa interactivo</td><td><code>M</code></td></tr>
+<tr><td>Ficha de estación</td><td><code>E</code> / <code>I</code></td></tr>
+<tr><td>Cambiar cámara</td><td><code>C</code> / <code>1</code>–<code>4</code></td></tr>
+<tr><td>Día / azul hora</td><td><code>N</code></td></tr>
+<tr><td>Ocultar HUD</td><td><code>U</code></td></tr>
+<tr><td>Menú de pausa</td><td><code>ESC</code></td></tr>
+<tr><td>Pantalla completa</td><td><code>F</code></td></tr>
+</tbody></table>
+<h3 id="5-3-descubrimiento-y-progreso">5.3 Descubrimiento y progreso</h3>
+<ul>
+<li>El HUD muestra <code>0 / 12</code> estaciones y doce puntos de progreso.</li>
+<li>Al acercarse a una estación aparece «Descubrir … [E]»; al pulsar <code>E</code> se registra el descubrimiento y se abre la ficha.</li>
+<li>El progreso se guarda en <code>localStorage</code> (<code>parqueNavidadDescubiertas.v2</code>) y se restaura al recargar.</li>
+<li>El mapa muestra las estaciones descubiertas y las pendientes; el recorrido guiado también registra estaciones al detenerse.</li>
+</ul>
+<h3 id="5-4-mapa-viaje-rápido-y-guía">5.4 Mapa, viaje rápido y guía</h3>
+<ul>
+<li><code>M</code> abre el <strong>Plano General interactivo</strong> con el sendero, el Bosque Central, la posición del jugador y las 12 estaciones.</li>
+<li>Cada estación ofrece <strong>FICHA</strong> y <strong>VIAJAR</strong>; el viaje rápido coloca al jugador en su <code>walkSpot</code>.</li>
+<li><strong>G</strong> activa la estrella guía, que vuela hacia la siguiente estación no descubierta y muestra la distancia.</li>
+<li>El menú de pausa permite cambiar de modo, abrir mapa, ficha o controles, reiniciar en la entrada o volver a la portada.</li>
+</ul>
+<h3 id="5-5-audio">5.5 Audio</h3>
+<p>El audio se genera con Web Audio API: viento, ambiente del parque y melodía navideña sintetizada. Se activa con el primer gesto del usuario y se silencia desde el HUD.</p>
+<hr/>
+<h2 id="6-capturas-de-pantalla">6. Capturas de pantalla</h2>
+<h3 id="6-1-portada-de-la-experiencia">6.1 Portada de la experiencia</h3>
+<figure><img src="capturas/jpg/portada.jpg" alt="Portada"/><figcaption>Portada</figcaption></figure>
+<p><em>Portada con la ruta de las 12 estaciones y el progreso persistente.</em></p>
+<h3 id="6-2-exploración-en-3-persona">6.2 Exploración en 3ª persona</h3>
+<figure><img src="capturas/jpg/tercera-persona.jpg" alt="Tercera persona"/><figcaption>Tercera persona</figcaption></figure>
+<p><em>Avatar, HUD de juego, brújula, energía y prompt para descubrir la Entrada Principal.</em></p>
+<h3 id="6-3-primera-persona">6.3 Primera persona</h3>
+<figure><img src="capturas/jpg/primera-persona.jpg" alt="Primera persona"/><figcaption>Primera persona</figcaption></figure>
+<p><em>Paseo inmersivo a la altura de los ojos por el pabellón de la Entrada Principal.</em></p>
+<h3 id="6-4-vista-aérea-y-bosque-central">6.4 Vista aérea y Bosque Central</h3>
+<figure><img src="capturas/jpg/vista-aerea.jpg" alt="Vista aérea"/><figcaption>Vista aérea</figcaption></figure>
+<p><em>Vista aérea con el Bosque Central, el sendero, El Molino, el Trencito y las estaciones.</em></p>
+<h3 id="6-5-mapa-interactivo">6.5 Mapa interactivo</h3>
+<figure><img src="capturas/jpg/mapa.jpg" alt="Mapa"/><figcaption>Mapa</figcaption></figure>
+<p><em>Plano General con el sendero peatonal, estaciones descubiertas, fichas y viaje rápido.</em></p>
+<h3 id="6-6-ficha-de-estación">6.6 Ficha de estación</h3>
+<figure><img src="capturas/jpg/ficha-estacion.jpg" alt="Ficha de estación"/><figcaption>Ficha de estación</figcaption></figure>
+<p><em>Ficha del Monumento Árbol de Navidad con foto, ubicación, importancia patrimonial, actividades y recomendaciones.</em></p>
+<h3 id="6-7-menú-de-pausa">6.7 Menú de pausa</h3>
+<figure><img src="capturas/jpg/pausa.jpg" alt="Menú de pausa"/><figcaption>Menú de pausa</figcaption></figure>
+<p><em>Cambio de modo, mapa, ficha turística, controles y reinicio.</em></p>
+<h3 id="6-8-modo-día">6.8 Modo día</h3>
+<figure><img src="capturas/jpg/modo-dia.jpg" alt="Modo día"/><figcaption>Modo día</figcaption></figure>
+<p><em>El parque con iluminación diurna, activable con la tecla N.</em></p>
+<hr/>
+<h2 id="7-arquitectura-y-funcionamiento">7. Arquitectura y funcionamiento</h2>
+<h3 id="7-1-estructura-modular">7.1 Estructura modular</h3>
+<pre><code>index.html                 Interfaz, portada, HUD y modales
+styles.css                 Diseño responsivo de la experiencia
+vendor/three.module.js     Three.js r170 local (MIT)
+src/main.js                Motor, estados, descubrimiento, guía y bucle
+src/core/                  Texturas, audio, utilidades
+src/world/environment.js   Cielo, terreno, senderos, Bosque Central y ciudad
+src/world/props.js        12 estaciones, mobiliario y animaciones
+src/world/layout.js        Plano, ruta, TOUR_LEGS, plazas y reservas
+src/world/materials.js     Materiales PBR compartidos
+src/cam/rig.js             Cámaras, Pointer Lock, física y recorrido
+src/ui/hud.js              HUD, mapa cartográfico, fichas y modales
+src/data/zones.js          Ficha turística y datos de las 12 estaciones
+server.mjs                 Servidor local de desarrollo
+dist/app.bundle.js         Build único para abrir con doble clic</code></pre>
+<h3 id="7-2-flujo-de-datos">7.2 Flujo de datos</h3>
+<ol>
+<li><code>zones.js</code> define las 12 estaciones, sus fichas, coordenadas, puntos de aparición y cámaras.</li>
+<li><code>layout.js</code> define el Plano General, <code>TOUR_LEGS</code>, <code>MAIN_ROUTE_POINTS</code> y las áreas reservadas.</li>
+<li><code>environment.js</code> y <code>props.js</code> construyen la escena, el Bosque Central y las estaciones.</li>
+<li><code>main.js</code> conecta el motor con el HUD, el avatar, la guía y las mecánicas de juego.</li>
+<li><code>hud.js</code> gestiona el progreso, el mapa, las fichas y los modales.</li>
+<li>El bucle actualiza física, animaciones, cámara y minimapa y renderiza.</li>
+</ol>
+<h3 id="7-3-ejecución">7.3 Ejecución</h3>
+<ul>
+<li><strong>Desarrollo:</strong> <code>npm install</code> y <code>npm run serve</code>; abrir <code>http://localhost:8080</code>.</li>
+<li><strong>Entrega:</strong> <code>npm run build</code> genera <code>dist/app.bundle.js</code>; <code>index.html</code> funciona con doble clic, sin servidor ni internet.</li>
+</ul>
+<h3 id="7-4-rendimiento">7.4 Rendimiento</h3>
+<ul>
+<li><code>InstancedMesh</code> para vegetación, árboles, arbustos, aspas, pickets, durmientes y edificios.</li>
+<li>Materiales y texturas compartidos; geometrías reutilizadas.</li>
+<li>Sombras limitadas a la luz direccional y luces puntuales sin sombra.</li>
+<li><code>PixelRatio</code> limitado a 1.75; escena optimizada para equipos de gama media.</li>
+</ul>
+<hr/>
+<h2 id="8-pruebas-y-resultados">8. Pruebas y resultados</h2>
+<table><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Apertura con doble clic</td><td>Correcta</td></tr>
+<tr><td>Carga inicial</td><td>Pantalla de progreso por etapas</td></tr>
+<tr><td>3ª persona</td><td>Avatar, cámara, salto, carrera, colisiones y Pointer Lock</td></tr>
+<tr><td>1ª persona</td><td>Movimiento, mirada, salto y descubrimiento</td></tr>
+<tr><td>Recorrido guiado</td><td>12 estaciones sobre el sendero, pausa y navegación</td></tr>
+<tr><td>Vista aérea</td><td>Órbita, arrastre y zoom</td></tr>
+<tr><td>Mapa interactivo</td><td>12 estaciones, fichas y viaje rápido</td></tr>
+<tr><td>Descubrimiento</td><td>Progreso <code>0 / 12</code> persistente en <code>localStorage</code></td></tr>
+<tr><td>Estrella guía</td><td>Apunta a la siguiente estación pendiente</td></tr>
+<tr><td>Ficha de estación</td><td>Foto, ubicación, importancia, actividades y recomendaciones</td></tr>
+<tr><td>Audio</td><td>Activa, silencia y persiste</td></tr>
+<tr><td>Día/noche</td><td>Cambio de cielo, luces y exposición</td></tr>
+<tr><td>Responsive</td><td>Interfaz adaptada a escritorio y móvil</td></tr>
+<tr><td>Consola</td><td>Sin errores en las pruebas realizadas</td></tr>
+</tbody></table>
+<p><strong>Limitaciones declaradas:</strong> no hay multijugador, realidad virtual, simulación de multitudes con IA, físicas complejas entre agentes ni pagos. La cartelería es una recreación estilizada de las fotos.</p>
+<hr/>
+<h2 id="9-reparto-de-tareas">9. Reparto de tareas</h2>
+<table><thead><tr><th>Integrante</th><th>Responsabilidades</th><th>Evidencia</th></tr></thead><tbody>
+<tr><td><strong>Edwin</strong></td><td>Análisis del Plano General y fotos; modelado procedural de estaciones, terreno y mobiliario; texturas y materiales; optimización con instancing.</td><td>Recorrido por la escena, El Molino, el Árbol de Aluminio, el Trencito y las texturas.</td></tr>
+<tr><td><strong>Nicole</strong></td><td>Iluminación y atmósfera; cámaras, Pointer Lock y recorrido guiado; HUD, mapa, fichas, descubrimiento, audio, pruebas y documentación.</td><td>Demostración de los cuatro modos, mapa, fichas, progreso, día/noche y pruebas.</td></tr>
+</tbody></table>
+<p><strong>Trabajo conjunto:</strong> guion de las 12 estaciones, paleta, revisión de fidelidad contra el plano y las fotos, pruebas de usabilidad y redacción del informe.</p>
+<hr/>
+<h2 id="10-fuentes-y-créditos">10. Fuentes y créditos</h2>
+<h3 id="10-1-fuentes-del-sitio">10.1 Fuentes del sitio</h3>
+<ul>
+<li><strong>Plano General del Parque La Navidad</strong> (<code>docs/plano-principal.jpg</code>), usado para la ubicación de las 12 estaciones y el sendero.</li>
+<li>Planos de límites y caminos (<code>planos/</code>).</li>
+<li>Fotografías del parque tomadas por el equipo (<code>fotos/</code>).</li>
+<li>Videos de recorrido (<code>recorrido-video/</code>) como referencia de secuencia y escala.</li>
+<li>Informe antecedente del equipo y enunciado del proyecto final de Computación Gráfica.</li>
+</ul>
+<h3 id="10-2-créditos-técnicos">10.2 Créditos técnicos</h3>
+<ul>
+<li><strong>Three.js r170</strong>, licencia MIT; copia local en <code>vendor/three.module.js</code>.</li>
+<li><strong>esbuild</strong> para empaquetar el build de desarrollo.</li>
+<li><strong>Referencia de arquitectura y guía luminosa:</strong> <em>El Bosque de los Objetos Perdidos</em>; no se reutilizaron sus modelos, texturas ni textos.</li>
+<li><strong>Audio:</strong> melodía navideña tradicional de dominio público, sintetizada con Web Audio.</li>
+<li><strong>Fotografías y plano:</strong> material del equipo.</li>
+</ul>
+<hr/>
+<h2 id="11-conclusiones">11. Conclusiones</h2>
+<p>La experiencia traduce el Plano General del Parque La Navidad en un recorrido navegable y comprensible: las 12 estaciones están ubicadas sobre el sendero real, el Bosque Central organiza la geografía y las mecánicas de descubrimiento, guía y mapa convierten la visita en una experiencia interactiva. La separación entre datos, escena, cámara e interfaz facilita el mantenimiento y permite añadir nuevas estaciones o ediciones sin reescribir el motor.</p>
+<p>Como trabajo futuro se propone incorporar modelos GLB de detalle para las piezas patrimoniales, audio espacial, WebXR y analítica de visita.</p>
+<hr/>
+<h2 id="anexo-a-comandos">Anexo A — Comandos</h2>
+<pre><code>npm install
+npm run serve
+npm run build
+npm run watch</code></pre>
+<h2 id="anexo-b-documentos-relacionados">Anexo B — Documentos relacionados</h2>
+<ul>
+<li><code>docs/PLAN-DE-TRABAJO.md</code></li>
+<li><code>docs/MODELO-DEL-SITIO.md</code></li>
+<li><code>docs/GUIA-DE-USO.md</code></li>
+<li><code>docs/ENTREGABLES.md</code></li>
+<li><code>docs/CREDITOS.md</code></li>
+<li><code>docs/capturas/</code></li>
+</ul>
+<div class="footer">Parque La Navidad · Recorrido virtual 3D · Edwin y Nicole · 2026</div>
+</section>
+</body></html>
